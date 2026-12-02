@@ -8,6 +8,19 @@ JS stack used to build this static site:
 - Package manager: [Aube](https://aube.en.dev/)
 - Framework: [VitePress](https://vitepress.dev/)
 
+## Checks
+
+`mise run check` runs the `check:*` tasks, which check repository invariants:
+the shell startup load order, commit authorship and freshness of the generated
+global task docs.
+
+The `Check` GitHub workflow runs them weekly, and on demand from the Actions
+tab, together with the docs build. It runs with `MISE_ENV=ci`, which adds
+chezmoi from `mise.ci.toml`, and `MISE_LOCKED=1`, so every tool is installed
+from a checksummed lockfile entry. chezmoi renders only `~/.config/mise`, without
+running scripts, for the checks that need the global mise config and chezmoi
+data. The workflow only has read access to the repository and uses no secrets.
+
 ## Devpod
 
 A typical end-to-end testing or debugging command can look like

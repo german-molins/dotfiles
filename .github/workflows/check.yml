@@ -1,0 +1,37 @@
+name: Check
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MISE_LOCKED: "1"
+  MISE_TASK_RUN_AUTO_INSTALL: "0"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          mise_env: ci
+      - name: Render global mise config
+        run: |
+          chezmoi init --source "$PWD"
+          chezmoi apply --exclude=scripts "$HOME/.config/mise"
+      - name: Check
+        run: mise run check
+      - name: Build docs
+        if: ${{ !cancelled() }}
+        run: |
+          aube install --frozen-lockfile
+          mise run docs:build
