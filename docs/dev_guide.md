@@ -15,11 +15,16 @@ the shell startup load order, commit authorship and freshness of the generated
 global task docs.
 
 The `Check` GitHub workflow runs them weekly, and on demand from the Actions
-tab, together with the docs build. It runs with `MISE_ENV=ci`, which adds
-chezmoi from `mise.ci.toml`, and `MISE_LOCKED=1`, so every tool is installed
-from a checksummed lockfile entry. chezmoi renders only `~/.config/mise`, without
-running scripts, for the checks that need the global mise config and chezmoi
-data. The workflow only has read access to the repository and uses no secrets.
+tab. It runs with `MISE_ENV=ci`, which adds chezmoi from `mise.ci.toml`, and
+`MISE_LOCKED=1`, so every tool is installed from a checksummed lockfile entry.
+chezmoi renders only `~/.config/mise`, without running scripts, for the checks
+that need the global mise config and chezmoi data. The workflow only has read access to the repository and uses no secrets.
+
+## Docs deployment
+
+The `Deploy VitePress site to Pages` GitHub workflow builds and deploys the
+docs weekly, and on demand from the Actions tab. The deploy job only runs after
+a successful build, so a failing build leaves the last deployed site online.
 
 ## Devpod
 

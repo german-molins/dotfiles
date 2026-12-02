@@ -30,8 +30,3 @@ jobs:
           chezmoi apply --exclude=scripts "$HOME/.config/mise"
       - name: Check
         run: mise run --continue-on-error check
-      - name: Build docs
-        if: ${{ !cancelled() }}
-        run: |
-          aube install --frozen-lockfile
-          mise run docs:build
