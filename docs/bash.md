@@ -149,22 +149,24 @@ Completions come from several independent mechanisms, deliberately kept from
 overlapping:
 
 - **Distro `bash-completion` (Linux)** — the system framework at
-  `/usr/share/bash-completion`, loaded once via `/etc/bash_completion`. It
-  provides the lazy `complete -D` loader plus a large bundled library (~900
-  command definitions).
+`/usr/share/bash-completion`, loaded once via `/etc/bash_completion`. It
+provides the lazy `complete -D` loader plus a large bundled library (~900
+command definitions).
 - **Homebrew `bash-completion@2` (macOS only)** — macOS ships no system
-  framework, so brew's is the engine there. Sourced from `08-homebrew.sh` and
-  installed only on macOS (see `[bootstrap.packages]`).
-- **carapace** — registers its own completions (`82-carapace.sh`), loaded
-  after Homebrew so it wins for any command it also covers. Its spec library
-  spans 1000+ commands. `CARAPACE_EXCLUDES=mise`, set only while generating
-  the snippet, keeps mise's own usage-generated completion instead of
-  carapace's hand-written one; a self-named mise wrapper can't scope it, since
-  mise refuses wrappers that delegate to themselves.
-- **mise and packslip tools** — `mise` emits its own completion
-  (`17-mise.sh`) and, on every prompt, auto-registers completions for the
-  packslip tools it manages, reading each vendor's script lazily on first Tab
-  and version-matching it to the active version.
+framework, so brew's is the engine there. Sourced from `08-homebrew.sh` and
+installed only on macOS (see `[bootstrap.packages]`).
+- **carapace** — registers its own completions (`82-carapace.sh`), loaded after
+Homebrew so it wins for any command it also covers. Its spec library spans
+1000+ commands. `CARAPACE_EXCLUDES=mise`, set only while generating the
+snippet, keeps mise's own usage-generated completion instead of carapace's
+hand-written one; a self-named mise wrapper can't scope it, since mise refuses
+wrappers that delegate to themselves. `CARAPACE_BUILTINS=bash`  opts into
+carapace's bash builtin completers and exports the shell's aliases, functions,
+variables and jobs on each completion (~3.5 ms per Tab).
+- **mise and packslip tools** — `mise` emits its own completion (`17-mise.sh`)
+and, on every prompt, auto-registers completions for the packslip tools it
+manages, reading each vendor's script lazily on first Tab and version-matching
+it to the active version.
 
 ### Why Homebrew completion is macOS-only
 
