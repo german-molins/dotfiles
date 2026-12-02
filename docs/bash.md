@@ -157,10 +157,12 @@ framework, so brew's is the engine there. Sourced from `08-homebrew.sh` and
 installed only on macOS (see `[bootstrap.packages]`).
 - **carapace** — registers its own completions (`82-carapace.sh`), loaded after
 Homebrew so it wins for any command it also covers. Its spec library spans
-1000+ commands. `CARAPACE_EXCLUDES=mise`, set only while generating the
+1000+ commands. `CARAPACE_EXCLUDES=mise,cd`, set only while generating the
 snippet, keeps mise's own usage-generated completion instead of carapace's
-hand-written one; a self-named mise wrapper can't scope it, since mise refuses
-wrappers that delegate to themselves. `CARAPACE_BUILTINS=bash`  opts into
+hand-written one (a self-named mise wrapper can't scope it, since mise refuses
+wrappers that delegate to themselves), and keeps zoxide's interactive `cd`
+completion from `25-zoxide.sh`, which carapace's builtin completers would
+otherwise replace. `CARAPACE_BUILTINS=bash`  opts into
 carapace's bash builtin completers and exports the shell's aliases, functions,
 variables and jobs on each completion (~3.5 ms per Tab).
 - **mise and packslip tools** — `mise` emits its own completion (`17-mise.sh`)

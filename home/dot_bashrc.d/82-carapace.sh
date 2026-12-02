@@ -1,1 +1,1 @@
-eval "$(CARAPACE_EXCLUDES=mise carapace _carapace)"
+eval "$(CARAPACE_EXCLUDES=mise,cd carapace _carapace)"
