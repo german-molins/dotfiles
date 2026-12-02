@@ -4,6 +4,7 @@ bun = "latest"
 d2 = "latest"
 jj = "latest"
 jq = "latest"
+python = "latest"
 yq = "latest"
 
 [tasks.generate]

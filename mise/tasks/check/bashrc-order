@@ -1,0 +1,70 @@
+#!/usr/bin/env python
+#MISE description="Check shell startup scripts load after their declared dependencies"
+"""Check the load order of ``home/dot_bashrc.d`` against its ``.load-order.toml``."""
+
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+SCRIPT = re.compile(r"^(\d+)-(.+?)\.sh(?:\.tmpl)?$")
+
+
+def scripts(directory: Path) -> tuple[dict[str, int], list[str]]:
+    """Map each startup script name to its load-order number.
+
+    :param directory: Directory holding the ``NN-name.sh[.tmpl]`` scripts.
+    :return: Name-to-number map and errors for misnamed or duplicate scripts.
+    """
+    order: dict[str, int] = {}
+    errors: list[str] = []
+    for path in sorted(directory.iterdir()):
+        if path.name.startswith("."):
+            continue
+        match = SCRIPT.match(path.name)
+        if not match:
+            errors.append(f"{path.name}: not named NN-name.sh[.tmpl]")
+        elif match[2] in order:
+            errors.append(f"{path.name}: duplicate script name {match[2]!r}")
+        else:
+            order[match[2]] = int(match[1])
+    return order, errors
+
+
+def check(order: dict[str, int], spec: dict[str, dict]) -> list[str]:
+    """Validate the load order against the declared dependencies.
+
+    :param order: Name-to-number map of the startup scripts.
+    :param spec: Parsed spec mapping each name to its ``after`` dependencies.
+    :return: One message per violation.
+    """
+    errors = [f"{name}: script has no entry in the spec" for name in order.keys() - spec.keys()]
+    errors += [f"{name}: spec entry has no script" for name in spec.keys() - order.keys()]
+    for name, entry in spec.items():
+        for dep in entry.get("after", {}):
+            if dep not in order:
+                errors.append(f"{name}: depends on unknown script {dep!r}")
+            elif name in order and order[dep] >= order[name]:
+                errors.append(
+                    f"{order[name]:02d}-{name}: must load after {order[dep]:02d}-{dep} "
+                    f"({entry['after'][dep]})"
+                )
+    return errors
+
+
+def main() -> int:
+    """Run the check and report violations.
+
+    :return: Process exit code.
+    """
+    directory = Path(__file__).resolve().parents[3] / "home" / "dot_bashrc.d"
+    spec = tomllib.loads((directory / ".load-order.toml").read_text())
+    order, errors = scripts(directory)
+    errors += check(order, spec)
+    for error in errors:
+        print(error, file=sys.stderr)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

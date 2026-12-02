@@ -1,0 +1,46 @@
+# Load-order dependencies of the interactive shell startup scripts in this
+# directory. Keys are script names without the NN- prefix and
+# extensions. Every script needs an entry; `after` lists the scripts it must
+# load after, each with the reason. Checked by `mise run check:bashrc-order`.
+
+[homebrew]
+
+[nix]
+
+[mise]
+after.homebrew = "mise tools take PATH precedence; on macOS brew's bash-completion framework loads first and mise's bundled copy no-ops"
+after.nix = "mise tools take PATH precedence over nix profile binaries"
+
+[usage]
+after.mise = "usage is a mise tool"
+
+[fnox]
+after.mise = "fnox is a mise tool"
+
+[zoxide]
+after.mise = "zoxide is a mise tool"
+
+[worktrunk]
+
+[chezmoi]
+
+[atuin]
+after.mise = "atuin is a mise tool"
+
+[nvim]
+after.mise = "EDITOR comes from the global mise [env]"
+
+[functions]
+
+[julia]
+
+[task]
+
+[yazi]
+
+[tmux]
+after.atuin = "atuin sources bash-preexec, which runs the preexec/precmd hooks tmux appends to"
+
+[carapace]
+after.homebrew = "carapace completions override brew's bash-completion ones"
+after.mise = "carapace is a mise tool and CARAPACE_BUILTINS comes from the global mise [env]"

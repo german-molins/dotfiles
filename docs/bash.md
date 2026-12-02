@@ -11,6 +11,22 @@ The bash configuration is organized as follows:
 - `~/.bashrc.d/*.sh`: Modular bash configuration files
 - `~/.profile`: Login shell profile
 
+### Load order
+
+`~/.bashrc` sources `~/.bashrc.d/*.sh` in glob order, so the `NN-` prefix of
+each script sets its load order. Some scripts must load after others, e.g.
+`82-carapace.sh` reads `CARAPACE_BUILTINS` from the mise `[env]` activated by
+`17-mise.sh`. These dependencies are declared, by name without the prefix, in
+`home/dot_bashrc.d/.load-order.toml` (dot-prefixed, so chezmoi does not deploy
+it):
+
+<<< @/../home/dot_bashrc.d/.load-order.toml
+
+`mise run check:bashrc-order` fails when a script loads before a dependency,
+when a script has no entry, or when an entry names a missing script. Run it
+after adding or renumbering a script; a new script needs an entry, even an
+empty one.
+
 ## Non-Interactive Short-Circuit
 
 `~/.bashrc` aborts on its first line for non-interactive shells, so **none** of
