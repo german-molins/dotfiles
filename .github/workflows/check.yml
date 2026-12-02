@@ -29,7 +29,7 @@ jobs:
           chezmoi init --source "$PWD"
           chezmoi apply --exclude=scripts "$HOME/.config/mise"
       - name: Check
-        run: mise run check
+        run: mise run --continue-on-error check
       - name: Build docs
         if: ${{ !cancelled() }}
         run: |
