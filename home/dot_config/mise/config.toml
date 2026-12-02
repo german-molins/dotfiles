@@ -6,7 +6,8 @@
 bat = "latest"
 bottom = { version = "latest", lazy = true }
 cargo-binstall = "latest"
-coreutils = "latest"
+# 0.13.0 ships no macOS assets; unpin once upstream publishes them
+coreutils = "0.12.0"
 dua = { version = "latest", lazy = true }
 duf = { version = "latest", lazy = true }
 dust = { version = "latest", lazy = true }
