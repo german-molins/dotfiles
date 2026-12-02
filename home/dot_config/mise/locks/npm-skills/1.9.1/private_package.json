@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "freebuff": "0.2.36"
+    "skills": "1.9.1"
   }
 }

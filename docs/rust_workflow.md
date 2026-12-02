@@ -48,9 +48,13 @@ regression.
 
 ### Incremental
 
-`mbx` disables per-member Cargo incremental by default (its own
-`incremental = false`), keeping every artifact cacheable and shareable. This
-makes a manual `CARGO_INCREMENTAL = "0"` redundant under `mbx`.
+`mbx` sets `CARGO_INCREMENTAL=0` by default, so a manual
+`CARGO_INCREMENTAL = "0"` is redundant under `mbx`. Instead it uses
+[learned incremental reuse](https://mr-boxington.jdx.dev/incremental): a
+workspace crate you edit compiles with private incremental state, kept per
+checkout and never shared, while unchanged crates stay in the shared cache.
+Since 1.31 that state is no longer seeded from other checkouts, so a new
+worktree's first edit of a crate starts empty.
 
 ## Linker: system
 

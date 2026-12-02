@@ -57,7 +57,7 @@ opencode = { version = "latest", lazy = true, allow_builds = ["@opencode/cli"] }
 "npm:freebuff" = { version = "latest", lazy = true, lazy_bins = [
   "freebuff",
 ], trust_policy_excludes = [
-  "freebuff@0.2.36",
+  "freebuff@0.2.38",
 ] }
 jjui = { version = "latest", lazy = true }
 jj = "latest"
