@@ -7,6 +7,7 @@
 - **Generate docs**: `mise docs:generate`
 - **Preview built docs**: `aube run docs:preview`
 - **Check health**: `mise doctor project` (repository and machine diagnostics)
+- **Check repository invariants**: `mise run check` (CI-suitable `check:*` tasks)
 
 ## Architecture & Structure
 

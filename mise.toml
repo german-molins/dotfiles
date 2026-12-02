@@ -29,10 +29,21 @@ run = """
 mise generate task-docs --cd "$HOME" >docs/mise_global_tasks.md
 """
 
-[doctor.checks.commit-authors]
-description = "All commits are authored by the chezmoi personal_email"
-run = '[ "$(git log --format=%ae | sort -u)" = "$(chezmoi data | jq -r .personal_email)" ]'
-hint = "Compare `git log --format=%ae | sort -u` with `chezmoi data | jq -r .personal_email`."
+[tasks.check]
+description = "Check repository invariants"
+depends = [
+  "check:bashrc-order",
+  "check:commit-authors",
+  "check:task-docs-fresh",
+]
+
+[tasks."check:commit-authors"]
+description = "Check all commits are authored by the chezmoi personal_email"
+run = '! git log --format=%ae | sort -u | grep -vxF "$(chezmoi data | jq -r .personal_email)"'
+
+[tasks."check:task-docs-fresh"]
+description = "Check the global mise task docs are up to date"
+run = 'mise generate task-docs --cd "$HOME" | diff - docs/mise_global_tasks.md'
 
 [doctor.checks.git-user-email]
 description = "Git user.email matches the chezmoi personal_email"
@@ -58,11 +69,6 @@ hint = "Run `mise doctor` for the list of problems."
 description = "All configured non-lazy mise tools are installed"
 run = '[ -z "$(mise ls --missing --no-header | grep -v "(lazy)")" ]'
 hint = "Run `mise ls --missing`, then `mise install`."
-
-[doctor.checks.task-docs-fresh]
-description = "Global mise task docs are up to date"
-run = 'mise generate task-docs --cd "$HOME" | diff -q - docs/mise_global_tasks.md'
-hint = "Run `mise run mise:generate-docs` and commit the result."
 
 [doctor.checks.nvim]
 description = "Neovim core, lazy, mason and treesitter health has no errors"
