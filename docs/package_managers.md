@@ -32,7 +32,7 @@ bin: "~/.local/bin" {
 
 scripts: chezmoi scripts {
   before: before_00-bootstrap
-  after: after_10…82
+  after: after_10…86
 }
 
 system: System {
@@ -61,7 +61,7 @@ scripts.before -> bin.mise: mise.run
 scripts.before -> system.brew.cli: "linux-x64, macOS"
 scripts.before -> user.nix: "nix.enabled\n(macOS via Devbox)"
 scripts.after -> bin.mise: "10, 20, 62, 75"
-scripts.after -> pertool.plugins: "82 nono pull\n83 herdr plugin install"
+scripts.after -> pertool.plugins: "82 nono pull\n83 herdr plugin install\n86 skills add"
 bin.mise -> user.tools
 bin.mise -> system.brew.cellar: "bootstrap brew:"
 bin.mise -> user.nix.profile: "bootstrap nix:"
@@ -485,7 +485,7 @@ installed by a chezmoi script and updated by a `mise run update` subtask:
 | nono | `nono pull` | `.chezmoidata/packages.yaml` (`packages.nono`) | untracked (`~/.config/nono/packages/lockfile.json`) | `after_82` | `nono:update` |
 | Herdr | `herdr plugin` | `.chezmoidata/packages.yaml` (`packages.herdr`) | untracked (`~/.config/herdr/plugins.json`) | `after_83` | `herdr:update` |
 | pi | `pi` | `dot_pi/agent/settings.json` | — | — | `pi:update` |
-| Skills | `skills` | `dot_agents/dot_skill-lock.json` | same file | — | `agents:update` |
+| Skills | `skills` | `dot_agents/dot_skill-lock.json` | same file | `after_86` | `agents:update` |
 | Claude Code | `claude plugin` | `private_dot_claude/settings.json` | untracked (`~/.claude/plugins/installed_plugins.json`) | — | — |
 | Mise plugins | `mise plugins` | implicit, by plugin backends in `[tools]` | — | `after_10` (`mise install`) | `mise:update` |
 
@@ -538,6 +538,36 @@ plugin removed from the list is not uninstalled; run
 Herdr's `plugins.json` is its plugin registry, not a portable lockfile: each
 entry records absolute, per-process checkout paths
 (`plugins/github-installations/<id>/<pid>-<n>`), so it stays untracked.
+
+### Skills
+
+`dot_agents/dot_skill-lock.json` is the global skills lock
+(`~/.agents/.skill-lock.json`). `skills experimental_install` cannot restore
+it: it only reads a project `./skills-lock.json`. Instead,
+`run_onchange_after_86-install-skills.sh.tmpl` lists, at render time, the
+locked skills whose `SKILL.md` is missing from `~/.agents/skills` or
+`~/.claude/skills` (a broken symlink counts as missing), and runs
+`skills add <source>#<commit> --skill <name> --global --yes` for each. Its rendered
+contents change with the lock hash and the missing list, so a removed skill or
+a lock change re-runs it on the next `chezmoi apply`.
+
+- **Pinning**: entries with a `commit` (recorded by `skills add` and
+  `skills update` since skills 1.9) install exactly that commit. Older entries without
+  one install upstream HEAD.
+- **Lock**: `skills add` rewrites the lock (timestamps, `commit`, `ref`), so
+  the script restores the chezmoi version afterwards. If an installed skill's
+  `skillPath` or `skillFolderHash` differs from the lock, it warns with the
+  skill name; run `mise run agents:update` and commit the lock. Without GitHub
+  API access (no `gh` login and the 60 requests/hour anonymous limit spent),
+  `skills` records a sha256 folder hash instead of the git tree SHA, so hashes
+  of different formats are not compared.
+- **Verification**: `skills add` reports "PromptScript does not support global
+  skill installation" as a failure even on success, so its exit code is
+  ignored. The script fails if any `SKILL.md` is still missing, and chezmoi
+  retries it on the next apply.
+- **Not handled**: a skill already installed at a different version than the
+  lock is left as is (use `mise run agents:update`), and a skill removed from
+  the lock stays installed (use `skills remove -g`).
 
 ## Platform Gates for Package Lists
 

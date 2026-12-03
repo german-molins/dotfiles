@@ -1,0 +1,62 @@
+{{- $lock := include "dot_agents/dot_skill-lock.json" | fromJson -}}
+{{- $missing := list -}}
+{{- range $name, $_ := $lock.skills -}}
+{{-   if not (and (stat (joinPath $.chezmoi.homeDir ".agents/skills" $name "SKILL.md")) (stat (joinPath $.chezmoi.homeDir ".claude/skills" $name "SKILL.md"))) -}}
+{{-     $missing = append $missing $name -}}
+{{-   end -}}
+{{- end -}}
+#!/usr/bin/env sh
+
+set -eu
+
+{{ template "mise-shellenv" . }}
+
+# lock hash: {{ include "dot_agents/dot_skill-lock.json" | sha256sum }}
+# missing skills: {{ $missing | join " " }}
+{{ if $missing -}}
+if ! command -v skills >/dev/null; then
+  >&2 echo "[dotfiles][skills] ERROR: 'skills' command not found, skipping skills installation"
+  exit 1
+fi
+
+>&2 echo "[dotfiles][skills] Installing skills missing from ~/.agents/.skill-lock.json..."
+
+cd "$HOME"
+lock=.agents/.skill-lock.json
+saved=$(mktemp)
+installed=$(mktemp)
+trap 'rm -f "$saved" "$installed"' EXIT
+cp "$lock" "$saved"
+
+{{ range $missing -}}
+{{- $entry := index $lock.skills . -}}
+skills add "{{ $entry.source }}{{ with get $entry "commit" }}#{{ . }}{{ end }}" --skill {{ . | quote }} --global --yes >&2 || true
+{{ end }}
+cp "$lock" "$installed"
+cp "$saved" "$lock"
+
+# skills falls back to a sha256 folder hash without GitHub API access, so only same-format hashes compare.
+drift=$(node -e '
+const fs = require("fs");
+const [locked, installed] = process.argv.slice(1).map((f) => JSON.parse(fs.readFileSync(f, "utf8")).skills);
+for (const [name, l] of Object.entries(locked)) {
+  const i = installed[name];
+  if (!i) continue;
+  if (i.skillPath !== l.skillPath) console.log(name + ": skillPath " + l.skillPath + " -> " + i.skillPath);
+  else if (i.skillFolderHash.length === l.skillFolderHash.length && i.skillFolderHash !== l.skillFolderHash)
+    console.log(name + ": skillFolderHash " + l.skillFolderHash + " -> " + i.skillFolderHash);
+}' "$saved" "$installed" || true)
+if [ -n "$drift" ]; then
+  >&2 echo "[dotfiles][skills] WARN: installed skills differ from the lock; run 'skills update -g' and commit the lock:"
+  >&2 printf '%s\n' "$drift"
+fi
+
+failed=
+for name in {{ $missing | join " " }}; do
+  [ -f ".agents/skills/$name/SKILL.md" ] && [ -f ".claude/skills/$name/SKILL.md" ] || failed="$failed $name"
+done
+if [ -n "$failed" ]; then
+  >&2 echo "[dotfiles][skills] ERROR: failed to install:$failed"
+  exit 1
+fi
+{{ end -}}
