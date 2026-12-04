@@ -16,14 +16,14 @@ selected scopes and packages:
 | pi extensions | `pi list`, then installed `package.json` version vs `npm view <pkg> version` | yes |
 | nono | `nono update --dry-run` | yes |
 | mise bootstrap | `mise bootstrap packages status` | no, list only |
-| skills | `mise skills upgrade --global --dry-run` | no, list only |
+| declared skills | `mise skills upgrade --global --dry-run` | yes, see Skills |
 | apt | `apt list --upgradable` | no, list only |
 | yazi, nvim | none: commit-tracked, no releases | no |
 
 `mise outdated` honors `minimum_release_age`, so it lists only eligible
-releases. Mark tools declared only in `~/.config/mise/config.local.toml` as
-**local**: list them, never review them, since nothing in the repo integrates
-with them.
+releases. Mark tools and skills declared only in
+`~/.config/mise/config.local.toml` as **local**: list them, never review them,
+since nothing in the repo integrates with them.
 
 ## mise itself
 
@@ -51,6 +51,34 @@ them rather than grep for a fixed format; registry changes sit under a
 
 Decide them as in Decisions, in a round of their own; new tools to try are
 follow-ups.
+
+## Skills
+
+Declared skills have no releases: each upgrade moves a skill from the commit
+in its `[[skills.<name>]]` entry in `home/dot_config/mise/mise.lock` to a newer
+commit of its branch. A skill is instructions agents follow, so review every
+pending move in full, in one reviewer of its own. Read the diff of the
+skill's `path` only, from a blobless clone in the scratchpad (the compare API
+truncates at 300 files):
+
+```sh
+git clone -q --filter=blob:none --no-checkout https://github.com/<owner>/<repo>.git "$SCRATCH/<repo>"
+git -C "$SCRATCH/<repo>" diff <old> <new> -- <path>
+```
+
+Report:
+
+- **Behavior**: changed triggers (`description`), workflows, defaults, or
+  instructions that conflict with this repo's AGENTS.md or skills.
+- **New commands**: anything the skill now tells an agent to run, install,
+  fetch or send; flag any that touch credentials, the network or files outside
+  the project.
+- **Requirements**: new CLIs, versions or tools the skill expects, and
+  whether `home/dot_config/mise/config.toml` provides them.
+- **Notable features**: new capabilities worth knowing, 1 line each.
+
+A move whose diff of `path` is empty changes nothing for agents; list it as
+such. Holds pin the skill with `ref = "<old commit>"` in its `[skills]` table.
 
 ## Triage
 
