@@ -46,7 +46,8 @@ Choose the edit direction per file:
   `mise.local.lock` that need a slow `mise lock --global` to clean up. The same
   applies to `Lazy` for `lazy-lock.json`, etc. Settings with no CLI (env vars,
   `[settings]`, mise `[skills]` tables) are edited in the source; for skills,
-  then run `mise lock --global` and `chezmoi add` the lockfile.
+  then run `mise install` from `$HOME`, which writes the lock entry, and
+  `chezmoi add` the lockfile.
 - **Mise sidecars**: npm and pypi tools keep their native dependency lockfiles
   (aube, uv) in per-version
   [sidecar dirs](https://mise.jdx.dev/dev-tools/mise-lock.html#native-dependency-sidecars)

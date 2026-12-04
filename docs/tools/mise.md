@@ -158,10 +158,12 @@ was left out of the release), hence the loop.
   `mise install --locked` and `mise run skills:sync` whenever `mise.lock`
   changes. Locked skills download without GitHub API calls, so they install
   before `gh auth login` too.
-- **Adding a skill**: add the table to `home/dot_config/mise/config.toml`,
-  `chezmoi apply` it, run `mise lock --global` and `chezmoi add
-  ~/.config/mise/mise.lock`. With `locked`, `mise install --locked` fails for a
-  declared skill without a lock entry.
+- **Adding a skill**: mise has no `use` for skills. Add the table to
+  `home/dot_config/mise/config.toml`, `chezmoi apply` it, run `mise install`
+  from `$HOME` (it fetches the skill and writes its lock entry, since `locked`
+  is off) and `chezmoi add ~/.config/mise/mise.lock`. `mise install --locked`
+  fails for a declared skill without a lock entry, and so does
+  `check:global-lock`.
 - **Updates**: `mise:update` runs `mise upgrade --global`, which also upgrades
   declared skills (subject to `minimum_release_age`, 24 hours here), then
   `skills:sync` so links follow the new commit at once. `mise skills upgrade
@@ -197,9 +199,9 @@ was left out of the release), hence the loop.
 
 Skills that do not belong in the shared config, such as skills from a
 private repository, go in the machine-local global config
-`~/.config/mise/config.local.toml`, which chezmoi does not manage. `mise lock
---global` pins them in `mise.local.lock`, `mise install` reads private
-repositories with the GitHub token, and `skills:sync` links them like the
+`~/.config/mise/config.local.toml`, which chezmoi does not manage. `mise
+install` pins them in `mise.local.lock`, reading private repositories with the
+GitHub token, and `skills:sync` links them like the
 others:
 
 ```toml
