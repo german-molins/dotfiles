@@ -11,8 +11,9 @@ JS stack used to build this static site:
 ## Checks
 
 `mise run check` runs the `check:*` tasks, which check repository invariants:
-the shell startup load order, commit authorship and freshness of the generated
-global task docs.
+the shell startup load order, commit authorship, that the global `mise.lock`
+pins every declared tool and skill (offline `mise lock --check --global`) and
+freshness of the generated global task docs.
 
 The `Check` GitHub workflow runs them weekly, and on demand from the Actions
 tab. It runs with `MISE_ENV=ci`, which adds chezmoi from `mise.ci.toml`, and

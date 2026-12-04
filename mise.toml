@@ -34,8 +34,13 @@ description = "Check repository invariants"
 depends = [
   "check:bashrc-order",
   "check:commit-authors",
+  "check:global-lock",
   "check:task-docs-fresh",
 ]
+
+[tasks."check:global-lock"]
+description = "Check the global mise.lock covers every declared tool and skill"
+run = 'cd "$HOME" && mise lock --check --global'
 
 [tasks."check:commit-authors"]
 description = "Check all commits are authored by the chezmoi personal_email"
