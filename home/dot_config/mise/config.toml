@@ -155,6 +155,25 @@ mpv = { version = "latest", lazy = true }
 "conda:zstd" = "latest"
 "github:gastownhall/beads" = "latest"
 
+[skills.find-docs]
+source = "github:upstash/context7"
+
+[skills.find-skills]
+source = "github:vercel-labs/skills"
+
+[skills.herdr]
+source = "github:herdrdev/herdr"
+
+[skills.hunk-review]
+source = "github:modem-dev/hunk"
+path = ".agents/skills/hunk-review"
+
+[skills.playwright-cli]
+source = "github:microsoft/playwright-cli"
+
+[skills.skill-creator]
+source = "github:anthropics/skills"
+
 [settings]
 experimental = true
 lockfile = true
@@ -239,7 +258,6 @@ depends = [
   "herdr:update",
   "brew:update",
   "upt:update",
-  "agents:update",
 ]
 
 [tasks."brew:update"]
@@ -273,6 +291,7 @@ usage = 'flag "--include-lazy" help="First install lazy tools never installed on
 run = [
   '[ "${usage_include_lazy:-}" != true ] || mise -C ~ install --include-lazy',
   "mise upgrade --global",
+  { task = "skills:sync" },
   "mise plugins upgrade",
   "mise bootstrap packages upgrade --yes",
 ]
@@ -327,9 +346,9 @@ alias = "yazi:up"
 description = "Update Yazi packages"
 run = "ya pkg upgrade"
 
-[tasks."agents:update"]
-description = "Update agents resources"
-run = "skills update --global --yes"
+[tasks."skills:sync"]
+description = "Link mise skills into the agent skill directories"
+run = 'for dir in "$HOME/.agents/skills" "$HOME/.claude/skills"; do mise -C "$HOME" skills sync --dir "$dir" --prune; done'
 
 [tasks."aube:clean"]
 description = "Prune unreferenced packages from the aube store"

@@ -10,8 +10,7 @@ herdr machine add workbox --label "Build machine"
 ## Agent Skill
 
 The [herdr skill](https://herdr.dev/docs/agent-skill/) is installed globally
-with the [Skills](../agents.md#skills-by-vercel) CLI (`skills add herdrdev/herdr
---skill herdr -g`), so agents in a Herdr pane can inspect and drive other
+as a [declared mise skill](mise.md#agent-skills) (`[skills.herdr]`), so agents in a Herdr pane can inspect and drive other
 panes and agents.
 
 ## Agent Integrations

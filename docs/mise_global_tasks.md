@@ -1,9 +1,3 @@
-## `agents:update`
-
-- **Usage:** `agents:update`
-
-Update agents resources
-
 ## `aube:clean`
 
 - **Usage:** `aube:clean`
@@ -204,6 +198,12 @@ Scaffold a project
 
 - **Usage:** `self-update`
 
+## `skills:sync`
+
+- **Usage:** `skills:sync`
+
+Link mise skills into the agent skill directories
+
 ## `stale`
 
 List running processes of mise tools on an older version than their current one
@@ -216,7 +216,7 @@ List running processes of mise tools on an older version than their current one
 
 ## `update`
 
-- Depends: chezmoi:update, mise:update, yazi:update, nvim:update, pi:update, nono:update, herdr:update, brew:update, upt:update, agents:update
+- Depends: chezmoi:update, mise:update, yazi:update, nvim:update, pi:update, nono:update, herdr:update, brew:update, upt:update
 
 - **Usage:** `update`
 

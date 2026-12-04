@@ -28,7 +28,7 @@ context until browser work comes up.
 | Piece | Managed by | Where |
 |-------|-----------|-------|
 | `playwright-cli` | Global mise tool `npm:@playwright/cli`, lazy | `home/dot_config/mise/config.toml`, `mise.lock` and its `locks/npm-playwright-cli/` sidecar |
-| `playwright-cli` skill | [Skills](../agents.md#skills-by-vercel) CLI, global | `home/dot_agents/dot_skill-lock.json` (the skill itself is not committed) |
+| `playwright-cli` skill | [Declared mise skill](mise.md#agent-skills) | `[skills.playwright-cli]` in `home/dot_config/mise/config.toml`, pinned in `mise.lock` |
 | Chromium | `playwright-cli install-browser` | `run_onchange_after_30-install-playwright-browser.sh.tmpl` |
 | CLI config | chezmoi | `home/dot_playwright/cli.config.json` (`~/.playwright/cli.config.json`) |
 | Output dirs | Global gitignore | `.playwright/` and `.playwright-cli/` in `home/dot_gitignore` |
@@ -36,13 +36,7 @@ context until browser work comes up.
 `playwright-cli` is not in the mise registry (its `playwright` entry is the
 library, without the agent CLI), so it uses the npm backend.
 
-The skill was installed for every agent in the lockfile's `lastSelectedAgents`,
-only the `playwright-cli` skill of the repository (not its `dev` skill):
-
-```sh
-skills add microsoft/playwright-cli -g -s playwright-cli \
-    -a amp cline codex cursor droid gemini-cli kilo kimi-code-cli opencode warp zed claude-code -y
-```
+Only the repository's `playwright-cli` skill is declared, not its `dev` skill.
 
 With no config, `playwright-cli` launches Google Chrome (`chrome` channel,
 `/opt/google/chrome/chrome`), not the Chromium that Playwright downloads, and

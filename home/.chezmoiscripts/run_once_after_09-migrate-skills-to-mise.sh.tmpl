@@ -1,0 +1,31 @@
+{{- $oldLock := joinPath .chezmoi.homeDir ".agents/.skill-lock.json" -}}
+{{- if stat $oldLock -}}
+{{-   $old := (output "cat" $oldLock | fromJson).skills -}}
+{{-   $declared := (include "dot_config/mise/config.toml" | fromToml).skills -}}
+{{-   $leftover := list -}}
+{{-   range $name, $_ := $old -}}
+{{-     if not (hasKey $declared $name) -}}
+{{-       $leftover = append $leftover $name -}}
+{{-     end -}}
+{{-   end -}}
+#!/usr/bin/env sh
+
+set -eu
+
+>&2 echo "[dotfiles][skills] Removing 'skills add' installs of skills now declared in mise..."
+
+cd "$HOME"
+{{ range $name, $_ := $declared -}}
+{{-   if hasKey $old $name -}}
+[ -L .agents/skills/{{ $name }} ] || rm -rf .agents/skills/{{ $name }}
+case "$(readlink .claude/skills/{{ $name }} 2>/dev/null || true)" in
+  */.agents/skills/{{ $name }}) rm .claude/skills/{{ $name }} ;;
+esac
+{{     end -}}
+{{- end -}}
+{{ if $leftover -}}
+>&2 echo "[dotfiles][skills] WARN: keeping ~/.agents/.skill-lock.json for skills not declared in mise: {{ $leftover | join " " }}"
+{{- else -}}
+rm .agents/.skill-lock.json
+{{- end }}
+{{ end -}}

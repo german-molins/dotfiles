@@ -109,7 +109,7 @@ summary.
 | Subtask | Tracked files | Commit title | Package command |
 |---------|---------------|--------------|-----------------|
 | `chezmoi:update` | none | none | none: whole scope |
-| `mise:update` | `home/dot_config/mise/mise.lock`, `home/dot_config/mise/locks/` | `build(mise): update packages` | `mise upgrade --global <tool>…`; bootstrap: `mise bootstrap packages upgrade <manager:pkg>…` |
+| `mise:update` | `home/dot_config/mise/mise.lock`, `home/dot_config/mise/locks/` | `build(mise): update packages` | `mise upgrade --global <tool>…`; skills: `mise skills upgrade --global <skill>…`, then `mise run skills:sync`; bootstrap: `mise bootstrap packages upgrade <manager:pkg>…` |
 | `yazi:update` | `home/dot_config/yazi/package.toml` | `build(yazi): update packages` | `ya pkg upgrade <id>…` |
 | `nvim:update` | `home/dot_config/nvim/lazy-lock.json` | `build(nvim): update packages` | `nvim --headless '+Lazy! update <plugin>…' +qa` |
 | `pi:update` | `home/dot_pi/agent/settings.json` | `build(pi): update packages` | `pi update --extension <source>` |
@@ -117,7 +117,6 @@ summary.
 | `herdr:update` | none | none | `herdr plugin update --yes <id>…` |
 | `brew:update` | none | none | `brew upgrade <formula>…` |
 | `upt:update` | none | none | `upt update`, then `upt upgrade <pkg>…` |
-| `agents:update` | `home/dot_agents/dot_skill-lock.json` | `build(skills): update packages` | `skills update --global --yes <skill>…` |
 
 Notes per scope:
 
@@ -131,7 +130,10 @@ Notes per scope:
   brew formulae and nix packages declared in `packages.yaml`. These leave no
   lock, so report what they upgraded. A `mise WARN … Run
   \`mise backends switch <tool>\`` means the registry changed a tool's backend:
-  report it with the command and do not run it unasked.
+  report it with the command and do not run it unasked. `mise upgrade
+  --global` also moves declared `[skills]` to the newest commit old enough for
+  `minimum_release_age`; their `[[skills.*]]` lock entries change `commit` and
+  `checksum` together. `skills:sync` then re-points the links.
 - **yazi**: plugin deps from one repo (yazi-rs/plugins) move together to the
   same `rev`. A changed `hash` with an unchanged `rev` is suspicious.
 - **nvim**: LazyVim extras must be declared as `{ import = … }` in
@@ -158,9 +160,6 @@ Notes per scope:
   interface`, which is harmless. An OS point release changes templates that
   render the OS version (e.g. `.bashrc.d/35-functions.sh`); those surface as
   pending applies, not commits.
-- **agents**: the task needs `--global`: without it, `skills update` run from
-  `$HOME` detects project scope and reports "No project skills to update",
-  leaving `dot_skill-lock.json` untouched.
 
 ## 6. Collect changes
 
@@ -178,9 +177,8 @@ Any hit holds back that scope's commit:
 
 - **Removed packages**: entries present in `HEAD` but missing after the
   update: top-level keys in `lazy-lock.json`, `[[plugin.deps]]` or
-  `[[flavor.deps]]` in `package.toml`, `[[tools.*]]` in `mise.lock`,
-  entries under `packages` in pi `settings.json`, skills in
-  `dot_skill-lock.json`.
+  `[[flavor.deps]]` in `package.toml`, `[[tools.*]]` or `[[skills.*]]` in `mise.lock`,
+  entries under `packages` in pi `settings.json`.
 - **Downgrades**: any locked version or commit older than before.
 - **Errors behind exit 0**: log lines with `ERROR`, `error:`, `failed`,
   `panic` or `conflict`, apart from the harmless lines noted in step 5.

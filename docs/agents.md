@@ -51,8 +51,7 @@ Standard skills path is adopted as convention
 - `~/.agents/skills/` - Global
 - `.agents/skills/` - Per project
 
-Symlinks to Claude equivalents are also created automatically by the skills
-manager upon installation:
+Symlinks to Claude equivalents are also created by the skills manager:
 
 - `~/.claude/skills/` - Global
 - `.claude/skills/` - Per project
@@ -72,10 +71,16 @@ All assistants I use are compatible with either or both.
 
 These are the skills managers I use, in order of precedence.
 
+#### Mise
+
+Global skills are declared in the mise config, pinned in `mise.lock` and
+upgraded with the other tools; see [Mise: Agent Skills](tools/mise.md#agent-skills).
+
 #### [Skills](https://skills.sh/) by Vercel
 
-`skills` lets you manage skills across many agentic assistants. It is my
-default skills manager.
+`skills` lets you manage skills across many agentic assistants. It is kept
+for discovery (`skills find`, used by the `find-skills` skill); its installs
+are no longer tracked.
 
 #### Context7
 
@@ -92,7 +97,7 @@ outline, read or list.
 
 Agents check web UIs in a headless Chromium through
 [Playwright CLI](tools/playwright_cli.md): the `playwright-cli` global mise
-tool, its skill installed with the skills CLI, and a Chromium build matching
+tool, its skill declared in mise, and a Chromium build matching
 the CLI, downloaded by a chezmoi script (191 MiB per version). The official
 Claude Code `playwright` plugin is not used, since it only bundles the
 Playwright MCP server.

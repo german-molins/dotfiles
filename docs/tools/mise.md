@@ -122,43 +122,112 @@ config's tools even when run inside a project that pins its own versions.
 
 ## Agent Skills
 
-Tools installed with the
-[packslip backend](https://mise.jdx.dev/dev-tools/backends/packslip.html) can
-declare [agent skills](https://mise.jdx.dev/dev-tools/packslip-resources.html#skills)
-in their signed release manifest. mise fetches them into each version's install
-directory during `mise install`; `mise skills ls` lists those of the active
-tools.
+mise manages two kinds of [agent skills](https://mise.jdx.dev/dev-tools/packslip-resources.html#skills):
 
-`run_onchange_after_10-install-mise-packages.sh` links them, right after
-`mise install` and under the same `mise.lock` trigger, into both agent skill
-directories:
+- **Tool skills**: tools installed with the
+  [packslip backend](https://mise.jdx.dev/dev-tools/backends/packslip.html)
+  declare skills in their signed release manifest; mise fetches them into each
+  version's install directory.
+- **Declared skills** (experimental, mise 2026.12.3): a `[skills.<name>]`
+  table names a skill directory in a GitHub repository. `mise install`
+  fetches it into `~/.local/share/mise/skills/`, one directory per commit,
+  `mise.lock` pins its commit and a blake3 checksum of its files, and
+  `mise upgrade` moves it to the newest commit of its branch.
+
+```toml
+[skills.hunk-review]
+source = "github:modem-dev/hunk"
+path = ".agents/skills/hunk-review"  # skills/<name> when omitted
+# ref = "main"                       # branch, tag or commit; default branch when omitted
+```
+
+`mise skills ls` lists both kinds. The `skills:sync` task links them into
+both agent skill directories, pruning links to skills no longer declared:
 
 ```sh
 mise -C "$HOME" skills sync --dir "$HOME/.agents/skills" --prune
 mise -C "$HOME" skills sync --dir "$HOME/.claude/skills" --prune
 ```
 
-- **Lifecycle**: any version bump changes `mise.lock`, so the next
-  `chezmoi apply` re-points the links to the new install. Between a manual
-  `mise upgrade` and that apply, links may dangle.
+`~/.agents/skills` is read by Codex, Amp, Cursor, opencode, pi and the other
+"universal" agents; Claude Code only reads `~/.claude/skills`. mise links into
+one directory per run ([multi-directory linking](https://github.com/jdx/mise/discussions/16419)
+was left out of the release), hence the loop.
+
+- **Fresh machines**: `run_onchange_after_10-install-mise-packages.sh` runs
+  `mise install --locked` and `mise run skills:sync` whenever `mise.lock`
+  changes. Locked skills download without GitHub API calls, so they install
+  before `gh auth login` too.
+- **Adding a skill**: add the table to `home/dot_config/mise/config.toml`,
+  `chezmoi apply` it, run `mise lock --global` and `chezmoi add
+  ~/.config/mise/mise.lock`. With `locked`, `mise install --locked` fails for a
+  declared skill without a lock entry.
+- **Updates**: `mise:update` runs `mise upgrade --global`, which also upgrades
+  declared skills (subject to `minimum_release_age`, 24 hours here), then
+  `skills:sync` so links follow the new commit at once. `mise skills upgrade
+  --dry-run` previews the moves.
+- **Lifecycle**: links point at a commit directory, so a lock change from
+  another machine re-points them on the next `chezmoi apply`, also backwards
+  when a skill is pinned to an older commit.
 - **Idempotency**: sync only replaces or prunes links it owns (pointing into
-  the mise installs directory); handwritten skills and `npx skills` links are
-  left alone and name clashes are reported as skipped.
-- **Fresh machines**: the script runs after `mise install`, which fetches the
-  skills first. Lazy tools fetch theirs only once installed.
+  mise's installs or skills directories); handwritten skills such as
+  `scientific-calculator` are left alone and name clashes are reported as
+  skipped.
+- **Lockfile format**: a lock with skills is `lockfile_version = 6`, which
+  mise before 2026.12.3 ignores entirely (tools included), so the bootstrap
+  pin in `packages.yaml` must stay at 2026.12.3 or later.
+- **Limitations**: the checksum is verified when fetching only, so local edits
+  to a fetched skill go unnoticed; files are not marked executable (the
+  `skill-creator` scripts run through `python -m`, so this is harmless);
+  symlinks and submodules inside a skill are skipped.
 - **No filtering**: sync links every skill of every active tool. Excluding one
   requires an allowlist on top of `mise skills ls --json`; not worth it yet.
-- `skills.auto_sync` is not used. Since mise 2026.11.0, `mise use -g`,
-  `install` and `upgrade` keep the home links current, but only in a single
-  directory: `skills.dir`, else `~/.agents/skills` because it exists, so
-  `~/.claude/skills` would still go stale. It also
+- `skills.auto_sync` is not used: it keeps only one directory current
+  (`skills.dir`, else `~/.agents/skills`), so `~/.claude/skills` would go
+  stale. It also
   [keeps project links up to date](https://mise.jdx.dev/dev-tools/packslip-resources.html#keep-project-links-up-to-date),
   creating `.agents/skills` and a `.claude/skills` symlink in every project
   that lacks them.
 - `skills sync --global` cannot be combined with `--dir`, hence `-C "$HOME"`.
 - `~/.claude/skills` must stay a real directory, not a symlink to
-  `~/.agents/skills`: the relative `../../.agents/skills/*` links that
-  `npx skills` writes there would break.
+  `~/.agents/skills`: Claude Code keeps its own `synced` and `.trash`
+  directories there.
+
+### Machine-local Skills
+
+Skills that do not belong in the shared config, such as skills from a
+private repository, go in the machine-local global config
+`~/.config/mise/config.local.toml`, which chezmoi does not manage. `mise lock
+--global` pins them in `mise.local.lock`, `mise install` reads private
+repositories with the GitHub token, and `skills:sync` links them like the
+others:
+
+```toml
+[skills.some-skill]
+source = "github:some-org/private-skills"
+```
+
+Remove a hand-copied skill of the same name from `~/.claude/skills` first:
+sync does not replace a real directory.
+
+### Migrating from the skills CLI
+
+`run_once_after_09-migrate-skills-to-mise.sh` runs once on machines that still
+have `~/.agents/.skill-lock.json`: it deletes the `skills add` copy and the
+`~/.claude/skills` link of every skill now declared in mise, then the lock
+itself unless it lists skills mise does not declare. Script 10 then links the
+mise copies.
+
+### Declared Skills
+
+| Skill | Source |
+|-------|--------|
+| `find-docs` | `github:upstash/context7` |
+| `find-skills` | `github:vercel-labs/skills` |
+| `herdr` | `github:herdrdev/herdr` |
+| `hunk-review` | `github:modem-dev/hunk` |
+| `playwright-cli` | `github:microsoft/playwright-cli` |
+| `skill-creator` | `github:anthropics/skills` |
 
 Packslip tools in the global config that ship skills:
 
