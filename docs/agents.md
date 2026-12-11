@@ -244,13 +244,11 @@ managed in claude.ai, not in these dotfiles.
 
 ## OpenCode
 
-The mise registry maps `opencode` to OpenCode 2 (`npm:@opencode/cli`) for
-`latest` and keeps v1 on aqua. A `[[tools.opencode]]` lock entry pins its
-backend, so moving off v1 needs that entry removed before `latest` resolves to
-v2. The npm package's postinstall links the platform binary
-from an optional dependency and must be approved with
-`allow_builds = ["@opencode/cli"]`; without it `opencode` fails with
-"postinstall script was not run".
+The mise registry installs `opencode` 2.2.0 and later from GitHub releases
+(`github:anomalyco/opencode`), 2.0.x and 2.1.x from npm and v1 from aqua. A
+`[[tools.opencode]]` lock entry pins its backend, so when the registry moves a
+version range to another backend, `mise` warns and the lock follows only after
+`mise backends switch --global opencode`.
 
 - `~/.config/opencode/opencode.jsonc` uses the native V2 `permissions` array
   ([permissions](https://opencode.ai/docs/permissions)): the last matching rule
