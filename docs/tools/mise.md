@@ -231,6 +231,11 @@ mise copies.
 | `playwright-cli` | `github:microsoft/playwright-cli` |
 | `skill-creator` | `github:anthropics/skills` |
 
+`hunk-review` is a pointer skill: it tells the agent to run `hunk skill show
+hunk-review`, so the instructions always match the installed hunk. Upstream's
+`packages/hunk/skills/hunk-review` is the copy bundled into the binary, and it
+runs ahead of releases on `main`, so don't point the declared `path` at it.
+
 Packslip tools in the global config that ship skills:
 
 | Tool | Skills | Linked |
