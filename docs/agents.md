@@ -157,54 +157,49 @@ Reference: [Claude Code Settings](https://code.claude.com/docs/en/settings)
 
 ### Context Window and Compaction
 
-Current models run with a native 1M token window at standard pricing, and
-auto-compaction by default fires near the end of it (~967K). The settings
-keep the 1M window but compact much earlier:
+Current models run with a native 1M token window at standard pricing. Since
+v2.1.334, the `auto` auto-compact setting compacts near 400k on these models
+(about 367k after the fixed ~33k buffer) instead of near the end of the
+window (~967k). The settings keep that default and set no
+`autoCompactWindow`.
 
-```json
-"autoCompactWindow": 300000
-```
-
-The intention is to keep two things apart:
+The default keeps two things apart:
 
 - **How large the session grows.** Long contexts make every turn slower and
   costlier and dilute the model's attention with stale tool output. Compacting
-  at 300k bounds that, which was the original reason to avoid 1M.
+  near 400k bounds that.
 - **How much the model knows up front.** Claude Code sizes the skill listing
   budget at ~1% of the context window. All skill names are always listed, but
   descriptions that overflow the budget are dropped, least-invoked skills
   first, and a skill without a description rarely auto-triggers.
 
-The previous setting, `CLAUDE_CODE_DISABLE_1M_CONTEXT=1`, achieved the first
-by shrinking the whole window to 200k, which also starved the second: the
-`chezmoi-sync` skill stopped triggering because its description no longer
-fit. The compact window also becomes the window `/context`
-reports, so the budget follows it. Measured with `claude -p "/context"`:
+A former `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` setting shrank the whole window to
+200k, which also starved the listing: `chezmoi-sync` stopped triggering
+because its description no longer fit. A later `autoCompactWindow: 300000`
+anticipated the current default and was dropped once `auto` became 400k.
+Measured with `claude -p "/context"`:
 
-| Setting | Window | Skills listing | Per skill |
-|---------|--------|----------------|-----------|
-| `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` | 200k | 2.4k tokens | names only (<20 tokens) |
-| `autoCompactWindow: 300000` | 300k | 7k tokens | full descriptions (60-300 tokens) |
+| Window | Compacts at | Skills listing |
+|--------|-------------|----------------|
+| 200k (`DISABLE_1M`) | not measured | 2.4k tokens, names only |
+| 300k (`autoCompactWindow`) | ~267k | 9.3k tokens, full descriptions |
+| 400k (`auto` default) | ~367k | 9.3k tokens, full descriptions |
 
-Anthropic sets no threshold, but recommends compacting proactively, since the
-model is at its least capable when the window is nearly full, and starting a
-new session per task ([session management and 1M
-context](https://claude.com/blog/using-claude-code-session-management-and-1m-context),
-[best practices](https://code.claude.com/docs/en/best-practices)). The 300k
-figure follows community practice. `/autocompact` also sets it (saved per
-model), and `CLAUDE_CODE_AUTO_COMPACT_WINDOW` overrides everything for a
-one-off run. At 300k all skill
-descriptions already fit: raising the window to 400k leaves the listing at
-7k tokens.
+For a different size, `/autocompact <size>` saves a per-model window,
+`/autocompact 1m` opts out, and `CLAUDE_CODE_AUTO_COMPACT_WINDOW` overrides
+everything for a one-off run ([model
+config](https://code.claude.com/docs/en/model-config)). Anthropic recommends
+compacting proactively and starting a new session per task ([best
+practices](https://code.claude.com/docs/en/best-practices)).
 
 Run `/context` after adding skills or plugins to check that descriptions still
 fit. Disabling unused plugins (e.g. Beads) also frees budget.
 
-Options considered and discarded:
+Options considered and discarded for the skill listing budget:
 
 - `skillListingBudgetFraction` (or `SLASH_COMMAND_TOOL_CHAR_BUDGET`): raises the
-  budget directly while keeping 200k. Reasonable, but it tunes around a window
-  size that no longer reflects the models' defaults.
+  budget directly. Reasonable, but hard-codes a value to re-tune as skills
+  come and go.
 - `skillOverrides` set to `name-only`/`off` for skills never used: does not
   apply to plugin skills, which are only toggled as a whole plugin.
 - `CLAUDE_CODE_MAX_CONTEXT_TOKENS`: only meant for models Claude Code does not

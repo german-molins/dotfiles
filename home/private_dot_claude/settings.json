@@ -136,7 +136,6 @@
   },
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
-  "autoCompactWindow": 300000,
   "skipWorkflowUsageWarning": false,
   "editorMode": "vim",
   "idleCompaction": false
