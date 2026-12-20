@@ -312,12 +312,10 @@ its own isolated set of daemons.
   worktree gets a fixed per-worktree offset
   ([ports across git worktrees](https://mise.jdx.dev/daemons.html#ports-across-git-worktrees)).
   Never hardcode ports elsewhere; `mise daemons urls` shows the current ones.
-- **Registration**: every checkout is registered as a pitchfork namespace,
-  in `~/.config/pitchfork/registry.toml` since pitchfork 2.39, or in
-  `config.toml` (next to the user services) when the project pins an older
-  pitchfork. See [Shared with Mise Daemons](../global_services.md#shared-with-mise-daemons)
-  for why chezmoi still manages `config.toml` with a modify template and how
-  entries of deleted worktrees get cleaned up.
+- **Registration**: every checkout is registered as a pitchfork namespace in
+  `~/.config/pitchfork/registry.toml`, so projects keep their `pitchfork`
+  pin current. See [Shared with Mise Daemons](../global_services.md#shared-with-mise-daemons)
+  for why and how entries of deleted worktrees get cleaned up.
 - **Global daemons**: `[daemons]` in the global config
   [join every project's set](https://mise.jdx.dev/daemons.html#configuration-inheritance)
   and can't run outside a project, so user-level services stay in pitchfork.

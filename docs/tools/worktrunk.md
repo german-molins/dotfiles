@@ -117,9 +117,8 @@ post-remove = "mise daemons prune --yes && pitchfork clean --prune"
   shared pitchfork registry is only rewritten in `post-remove`.
 - `post-remove` runs in the primary worktree once the removed one is gone,
   which is when [`mise daemons prune`](https://mise.jdx.dev/daemons.html#pruning-deleted-projects)
-  can see it as deleted. `pitchfork clean --prune` (pitchfork 2.30.1+) then
-  drops the `[namespaces.*]` entry prune leaves behind, so the project must
-  pin pitchfork 2.30.1 or later (2.39+ to keep `config.toml` untouched). See
+  can see it as deleted. `pitchfork clean --prune` then drops the
+  `[namespaces.*]` entry prune leaves behind. See
   [Shared with Mise Daemons](../global_services.md#shared-with-mise-daemons)
   for what prune and `pitchfork clean` do and don't remove.
 

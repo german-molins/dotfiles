@@ -1,4 +1,3 @@
-{{- /* chezmoi:modify-template */ -}}
 [daemons.greeting]
 run = "greeting"
 retry = 0
@@ -12,4 +11,3 @@ retry = 0
 
 [settings.general]
 mise = true
-{{ regexFind "(?s)\n\\[namespaces\\..*" .chezmoi.stdin -}}

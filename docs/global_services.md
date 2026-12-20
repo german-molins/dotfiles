@@ -30,24 +30,15 @@ it registers every checkout as a
 [`[namespaces.<name>-<hash>]`](https://mise.jdx.dev/daemons.html#namespaces)
 entry ([namespace registry](https://pitchfork.jdx.dev/reference/configuration.html#namespace-registry)).
 
-Since pitchfork 2.39, registrations (`pitchfork config add`/`remove`,
-`clean --prune`) go to `~/.config/pitchfork/registry.toml`, which chezmoi does
-not manage, and the first one moves any `[namespaces.*]` tables out of
-`config.toml`. When both files list a namespace, `registry.toml` wins. Older
-pitchfork instead rewrote the whole `config.toml` in its own serialization on
-each registration, dropping comments and `description` keys and normalizing
-`retry` and `cron`.
+Pitchfork keeps those registrations (`pitchfork config add`/`remove`,
+`clean --prune`) in `~/.config/pitchfork/registry.toml`, which chezmoi does
+not manage, so `config.toml` is a plain chezmoi-managed file holding only the
+user services and settings.
 
-`mise daemons` registers through the project's `pitchfork`, so a project that
-pins an older version (qpe pins 2.29.0) still appends its namespace to
-`config.toml`, duplicating the entry in `registry.toml`. That still works, but
-it keeps `config.toml` stateful, so chezmoi still manages it with a
-[modify template](https://www.chezmoi.io/user-guide/manage-different-types-of-file/#manage-part-but-not-all-of-a-file),
-`home/dot_config/pitchfork/modify_config.toml`, which renders the daemons and
-settings and keeps whatever `[namespaces.*]` entries the file already has.
-Write those sections the way pitchfork serializes them, or `chezmoi status`
-shows a cosmetic diff after every old-style registration. Once no project pins
-pitchfork below 2.39, the template can become a plain `config.toml`.
+Projects that use `mise daemons` keep their `pitchfork` pin current:
+`mise daemons` registers through the project's `pitchfork`, and an outdated
+one writes the namespace into `config.toml` instead, which shows up as
+chezmoi drift that the next `chezmoi apply` reverts.
 
 Deleted worktrees leave entries behind. Run from a surviving checkout of the
 project,
@@ -58,12 +49,8 @@ stops the deleted checkout's daemons, detaches its generated config (the
 leaves its `[namespaces.<name>-<hash>]` entry with only a `dir` line (and an
 empty, harmless `<hash>/project.lock` directory).
 [`pitchfork clean --prune`](https://pitchfork.jdx.dev/cli/clean.html) drops
-`pitchfork list` entries whose directory is gone and, since pitchfork 2.30.1,
-also their `[namespaces]` and `[slugs]` entries, unless daemons still run
-under them. Which pitchfork runs it matters: inside a project that pins an
-older one (qpe's 2.29.0), the hook's `clean --prune` leaves the namespace
-behind; the global 2.39 (`cd ~ && pitchfork clean --prune`) prunes it from
-both files.
+`pitchfork list` entries whose directory is gone and also their `[namespaces]` and `[slugs]` entries, unless daemons still run
+under them.
 [`pitchfork config remove`](https://pitchfork.jdx.dev/cli/config/remove.html)
 does not remove the namespace entry.
 

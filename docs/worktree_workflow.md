@@ -68,8 +68,8 @@ wt remove fix-login                        # project hooks stop and prune its da
 ```
 
 The [project lifecycle hooks](tools/worktrunk.md#per-project-lifecycle-hooks)
-also drop the worktree's leftover pitchfork namespace entry (in
-`~/.config/pitchfork/registry.toml` since pitchfork 2.39);
+also drop the worktree's leftover namespace entry in
+`~/.config/pitchfork/registry.toml`;
 see [Shared with Mise Daemons](global_services.md#shared-with-mise-daemons).
 
 ## Jujutsu Workspaces
