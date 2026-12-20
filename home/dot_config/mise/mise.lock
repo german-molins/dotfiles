@@ -3760,7 +3760,7 @@ url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228
 [[tools."github:gastownhall/beads"]]
 version = "1.3.4"
 backend = "github:gastownhall/beads"
-specifiers = ["latest"]
+specifiers = ["1.3.4"]
 
 [tools."github:gastownhall/beads"."platforms.linux-arm64"]
 checksum = "sha256:f4ee6eb3ec79bb2d7eb9d717c73efbcb6fa763cc70f726b4d055b72afdd68ad5"

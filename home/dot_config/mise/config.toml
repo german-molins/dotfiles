@@ -152,7 +152,8 @@ miniserve = { version = "latest", lazy = true }
   "playwright-cli",
 ] }
 mpv = { version = "latest", lazy = true }
-"github:gastownhall/beads" = "latest"
+# 1.4.0 needs a one-way schema migration of every store; unpin after migrating
+"github:gastownhall/beads" = "1.3.4"
 zstd = "latest"
 
 [skills.find-docs]
