@@ -52,9 +52,13 @@ regression.
 `CARGO_INCREMENTAL = "0"` is redundant under `mbx`. Instead it uses
 [learned incremental reuse](https://mr-boxington.jdx.dev/incremental): a
 workspace crate you edit compiles with private incremental state, kept per
-checkout and never shared, while unchanged crates stay in the shared cache.
-Since 1.31 that state is no longer seeded from other checkouts, so a new
-worktree's first edit of a crate starts empty.
+checkout, while unchanged crates stay in the shared cache. A
+checkout stores that state the first time it builds each workspace crate, so
+the first edit after a local build is as fast as later ones. This costs
+about 5% on cold builds and more cache disk (up to ~1 GiB on large
+workspaces), bounded by `gc.incremental_max_size` and
+`gc.incremental_max_age`; `MBX_SHARED_INCREMENTAL=0` turns that
+storing off.
 
 ## Linker: system
 
@@ -67,8 +71,8 @@ managed linkers fail with `linker 'clang' not found`.
 
 We therefore use `mbx`'s default **`system`** linker, which preserves Cargo's
 own linker and adds **zero dependencies**. The `mbx` config
-(`~/.config/mbx/config.toml`, tracked but empty) is the anchor for future linker
-tuning; installing clang + a fast linker is tracked as a follow-up.
+(`~/.config/mbx/config.toml`, tracked; it only enables `scheduler.tests`) is
+the anchor for future linker tuning; installing clang + a fast linker is tracked as a follow-up.
 
 Override for one build without touching config:
 

@@ -114,11 +114,12 @@ post-remove = "mise daemons prune --yes && pitchfork clean --prune"
   any is running.
   Since worktrunk 0.81, `wt step prune` runs the `pre-remove` hooks of several
   worktrees concurrently. This one only stops each worktree's own daemons; the
-  shared pitchfork config is only rewritten in `post-remove`.
+  shared pitchfork registry is only rewritten in `post-remove`.
 - `post-remove` runs in the primary worktree once the removed one is gone,
   which is when [`mise daemons prune`](https://mise.jdx.dev/daemons.html#pruning-deleted-projects)
   can see it as deleted. `pitchfork clean --prune` (pitchfork 2.30.1+) then
-  drops the `[namespaces.*]` entry prune leaves behind. See
+  drops the `[namespaces.*]` entry prune leaves behind, so the project must
+  pin pitchfork 2.30.1 or later (2.39+ to keep `config.toml` untouched). See
   [Shared with Mise Daemons](../global_services.md#shared-with-mise-daemons)
   for what prune and `pitchfork clean` do and don't remove.
 

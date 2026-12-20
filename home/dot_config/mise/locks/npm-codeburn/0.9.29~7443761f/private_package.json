@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "freebuff": "0.2.38"
+    "codeburn": "0.9.29"
   }
 }
