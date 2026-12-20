@@ -3674,6 +3674,29 @@ url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_macOS_ar
 url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690947"
 provenance = "github-attestations"
 
+[[tools.gh-stack]]
+version = "0.3.0"
+backend = "aqua:github/gh-stack"
+specifiers = ["latest"]
+
+[tools.gh-stack."platforms.linux-arm64"]
+checksum = "sha256:803ec91eeba9b2ac38827e299a79830fe75ca7284f0c28d60e6a2704bb34ed13"
+url = "https://github.com/github/gh-stack/releases/download/v0.3.0/linux-arm64"
+url_api = "https://api.github.com/repos/github/gh-stack/releases/assets/679826783"
+provenance = "github-attestations"
+
+[tools.gh-stack."platforms.linux-x64"]
+checksum = "sha256:957e822cfa7e435cd84a297cd96c419b58e51e3ac58be249762c24bd9e45099b"
+url = "https://github.com/github/gh-stack/releases/download/v0.3.0/linux-amd64"
+url_api = "https://api.github.com/repos/github/gh-stack/releases/assets/679826777"
+provenance = "github-attestations"
+
+[tools.gh-stack."platforms.macos-arm64"]
+checksum = "sha256:70c0cb11346ad5d4f97a02a5cf5242052254d1775d356dc0759f035457873850"
+url = "https://github.com/github/gh-stack/releases/download/v0.3.0/darwin-arm64"
+url_api = "https://api.github.com/repos/github/gh-stack/releases/assets/679826707"
+provenance = "github-attestations"
+
 [[tools."github:dalance/procs"]]
 version = "0.14.12"
 backend = "github:dalance/procs"
@@ -3771,29 +3794,6 @@ url_api = "https://api.github.com/repos/ghetzel/mdnstool/releases/assets/1476332
 checksum = "blake3:ce19a861e86decc1ebe49b4be054f551a82160e3623819feb0066cd2422417f7"
 url = "https://github.com/ghetzel/mdnstool/releases/download/v0.0.3/mdnstool-linux-amd64"
 url_api = "https://api.github.com/repos/ghetzel/mdnstool/releases/assets/14763328"
-
-[[tools."github:github/gh-stack"]]
-version = "0.3.0"
-backend = "github:github/gh-stack"
-specifiers = ["latest"]
-
-[tools."github:github/gh-stack"."platforms.linux-arm64"]
-checksum = "sha256:803ec91eeba9b2ac38827e299a79830fe75ca7284f0c28d60e6a2704bb34ed13"
-url = "https://github.com/github/gh-stack/releases/download/v0.3.0/linux-arm64"
-url_api = "https://api.github.com/repos/github/gh-stack/releases/assets/679826783"
-provenance = "github-attestations"
-
-[tools."github:github/gh-stack"."platforms.linux-x64"]
-checksum = "sha256:957e822cfa7e435cd84a297cd96c419b58e51e3ac58be249762c24bd9e45099b"
-url = "https://github.com/github/gh-stack/releases/download/v0.3.0/linux-amd64"
-url_api = "https://api.github.com/repos/github/gh-stack/releases/assets/679826777"
-provenance = "github-attestations"
-
-[tools."github:github/gh-stack"."platforms.macos-arm64"]
-checksum = "sha256:70c0cb11346ad5d4f97a02a5cf5242052254d1775d356dc0759f035457873850"
-url = "https://github.com/github/gh-stack/releases/download/v0.3.0/darwin-arm64"
-url_api = "https://api.github.com/repos/github/gh-stack/releases/assets/679826707"
-provenance = "github-attestations"
 
 [[tools."github:kitlangton/ghui"]]
 version = "0.9.1"

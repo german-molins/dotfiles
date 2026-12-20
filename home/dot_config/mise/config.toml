@@ -29,10 +29,10 @@ ripgrep = "latest"
 rust = "latest"
 mr-boxington = "latest"
 tree-sitter = "latest"
+gh-stack = "latest"
 "github:dalance/procs" = { version = "latest", lazy = true, lazy_bins = [
   "procs",
 ] }
-"github:github/gh-stack" = { version = "latest", bin = "gh-stack" }
 "github:peteretelej/tree" = { version = "latest", lazy = true, lazy_bins = [
   "tree",
 ] }
