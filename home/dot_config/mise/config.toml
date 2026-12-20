@@ -301,6 +301,7 @@ run = [
 description = "Clean Mise cache"
 run = [
   "mise prune -y",
+  "mise cache prune",
   "mise prune --system -y",
   "mise bootstrap packages prune --manager brew-cask --yes",
 ]

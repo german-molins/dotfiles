@@ -151,7 +151,7 @@ tools drop caches and state they can rebuild on demand.
 
 | Kind | Scope | Task | What it cleans |
 |------|-------|------|----------------|
-| Package manager | mise | `mise:clean` | Tool versions no config references, and brew casks no longer declared as bootstrap packages |
+| Package manager | mise | `mise:clean` | Tool versions no config references, cache files not accessed recently, and brew casks no longer declared as bootstrap packages |
 | Package manager | Nix | `nix:clean` | Old profile generations, unreachable store paths and build logs |
 | Package manager | Homebrew | `brew:clean` | Outdated formula versions, the download cache and orphaned dependencies |
 | Tool | Docker | `docker:clean` | Stopped containers, unused images and networks, and build cache |
