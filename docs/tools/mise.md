@@ -122,7 +122,7 @@ config's tools even when run inside a project that pins its own versions.
 
 ## Agent Skills
 
-mise manages two kinds of [agent skills](https://mise.jdx.dev/dev-tools/packslip-resources.html#skills):
+mise manages three kinds of [agent skills](https://mise.jdx.dev/dev-tools/packslip-resources.html#skills):
 
 - **Tool skills**: tools installed with the
   [packslip backend](https://mise.jdx.dev/dev-tools/backends/packslip.html)
@@ -133,6 +133,15 @@ mise manages two kinds of [agent skills](https://mise.jdx.dev/dev-tools/packslip
   fetches it into `~/.local/share/mise/skills/`, one directory per commit,
   `mise.lock` pins its commit and a blake3 checksum of its files, and
   `mise upgrade` moves it to the newest commit of its branch.
+- **Built-in skill** (mise 2026.12.10): the mise binary ships a `mise` skill
+  with its usage guide and every docs page as Markdown, matching the running
+  version, in `~/.local/share/mise/builtin-skills/mise`. It is part of this
+  setup's skill set but is not declared: there is no `[skills]` table or lock
+  entry for it, it moves with `mise self-update`, and the only control is the
+  `skills.builtin` setting (default `true`) to opt out.
+  Claude Code rarely loads it unprompted: in headless sessions in two mise
+  projects, none of six mise questions or plans invoked it, though all
+  answered through `mise` correctly.
 
 ```toml
 [skills.hunk-review]
@@ -141,7 +150,7 @@ path = ".agents/skills/hunk-review"  # skills/<name> when omitted
 # ref = "main"                       # branch, tag or commit; default branch when omitted
 ```
 
-`mise skills ls` lists both kinds. The `skills:sync` task links them into
+`mise skills ls` lists all three kinds. The `skills:sync` task links them into
 both agent skill directories, pruning links to skills no longer declared:
 
 ```sh
