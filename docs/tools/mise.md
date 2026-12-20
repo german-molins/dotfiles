@@ -133,15 +133,23 @@ mise manages three kinds of [agent skills](https://mise.jdx.dev/dev-tools/packsl
   fetches it into `~/.local/share/mise/skills/`, one directory per commit,
   `mise.lock` pins its commit and a blake3 checksum of its files, and
   `mise upgrade` moves it to the newest commit of its branch.
-- **Built-in skill** (mise 2026.12.10): the mise binary ships a `mise` skill
+- **Built-in skill**: the mise binary ships a `mise` skill
   with its usage guide and every docs page as Markdown, matching the running
   version, in `~/.local/share/mise/builtin-skills/mise`. It is part of this
   setup's skill set but is not declared: there is no `[skills]` table or lock
   entry for it, it moves with `mise self-update`, and the only control is the
   `skills.builtin` setting (default `true`) to opt out.
-  Claude Code rarely loads it unprompted: in headless sessions in two mise
-  projects, none of six mise questions or plans invoked it, though all
-  answered through `mise` correctly.
+  Claude Code rarely loads it unprompted, even though its full description
+  reaches the model (~130 tokens of a 9.9k skill listing, so nothing is
+  truncated). Six headless plan-mode sessions in two mise projects (three
+  explicit mise prompts, three implicit ones such as running tests or
+  starting the dev database) invoked it 0/6 times. With a nudge in the global `AGENTS.md` ("In a project with
+  `mise.toml`, load the `mise` skill before ...") it was 4/6: every
+  explicit prompt, and one of three implicit ones; a Node version bump in
+  `mise.toml` still skipped it. With the skill, a plan to add a tool used
+  `mise use` instead of hand-editing `[tools]`. The test harness is
+  `.run/mise-skill-test/` (local, untracked); re-run it when a mise release
+  changes the skill.
 
 ```toml
 [skills.hunk-review]

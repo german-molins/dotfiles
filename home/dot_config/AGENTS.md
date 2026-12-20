@@ -7,6 +7,8 @@
 ## Development Environment
 
 - Runtime, environment and tasks manager: `mise`
+- In a project with `mise.toml`, load the `mise` skill before answering
+  questions about, running or changing its tools, env, tasks or daemons.
 
 ### Commands
 
