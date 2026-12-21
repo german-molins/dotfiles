@@ -97,7 +97,7 @@ Agent harnesses:
 | [Opencode] | `opencode` | `oc` | Opencode Zen<br>OpenRouter | `OPENCODE_API_KEY`<br>`OPENROUTER_API_KEY` |
 | [Pi] | `pi` | | Anthropic subscription OAuth | |
 | [OMP] | `omp` | | Many third-party OAuth | Many third-party |
-| [Freebuff] | `freebuff` | | Free tier | |
+| [Freebuff] | `freebuff` | `fb` | Free tier | |
 | [Antigravity CLI] | `agy` | | Gemini free tier | Google OAuth |
 | [Codex] | `codex` | | OpenAI free tier | OAuth |
 
