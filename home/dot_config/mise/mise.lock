@@ -3780,26 +3780,26 @@ url = "https://github.com/eza-community/eza/releases/download/v0.23.5/man-0.23.5
 url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228894"
 
 [[tools."github:gastownhall/beads"]]
-version = "1.3.4"
+version = "1.4.1"
 backend = "github:gastownhall/beads"
-specifiers = ["1.3.4"]
+specifiers = ["latest"]
 
 [tools."github:gastownhall/beads"."platforms.linux-arm64"]
-checksum = "sha256:f4ee6eb3ec79bb2d7eb9d717c73efbcb6fa763cc70f726b4d055b72afdd68ad5"
-url = "https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/708950814"
+checksum = "sha256:33b0400d8ab9ec5ec631d30d4950eca416934a9e9a37e778c2e2b3f377cb6ed1"
+url = "https://github.com/gastownhall/beads/releases/download/v1.4.1/beads_1.4.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/914652547"
 provenance = "github-attestations"
 
 [tools."github:gastownhall/beads"."platforms.linux-x64"]
-checksum = "sha256:175c26904bde3ff9168d2282ff6b56f17b17f60c22fa5acb3dacc9fb3465303a"
-url = "https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/708951348"
+checksum = "sha256:52198be6685886f30a0f05d2888f1c5731c500ae3fb48f330f53ddb98a979160"
+url = "https://github.com/gastownhall/beads/releases/download/v1.4.1/beads_1.4.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/914652311"
 provenance = "github-attestations"
 
 [tools."github:gastownhall/beads"."platforms.macos-arm64"]
-checksum = "sha256:b08a9c15bff80c42235f32946f94a6566a7d90944fe8afe45f3fd2f350596cdb"
-url = "https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/708961913"
+checksum = "sha256:b424184fd2ce580b6de0bc73bbd9c6e27e34a4f52d96613542e2768dbae7997e"
+url = "https://github.com/gastownhall/beads/releases/download/v1.4.1/beads_1.4.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/914686176"
 provenance = "github-attestations"
 
 [[tools."github:ghetzel/mdnstool"]]
