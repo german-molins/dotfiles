@@ -29,6 +29,14 @@ Two independent choices, both set at `bd init`:
 I use embedded + stealth, with no Dolt remote and no git sync: issues stay
 local to each clone and machine.
 
+`BD_NO_REMOTE_ADOPT=1` (global mise `[env]`) keeps it that way. Without it,
+`bd init` and `bd dolt push` may adopt the repository's git origin as the Dolt
+remote, and a push then publishes the whole issue database, with its history,
+under `refs/dolt/data` of that repository, where anyone who can clone it can
+read it. A store that already has one shows it in `bd dolt remote list`;
+remove it with `bd dolt remote remove origin` and `bd config unset
+sync.remote`.
+
 ## Opt In a Repository
 
 ```sh

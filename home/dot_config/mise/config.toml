@@ -202,6 +202,7 @@ JULIA_PROJECT = "@."
 TLRC_CONFIG = "$HOME/.config/tlrc/config.toml"
 OPENCODE_DISABLE_CLAUDE_CODE_PROMPT = "1"
 CARAPACE_BUILTINS = "bash"
+BD_NO_REMOTE_ADOPT = "1"
 
 [shell_alias]
 c = "clear"
