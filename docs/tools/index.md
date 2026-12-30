@@ -142,6 +142,7 @@ common cases:
 | [Trzsz-ssh] | `tssh` | | SSH client, drop-in replacement of [OpenSSH] |
 | [mdnstool] | `mdnstool` | `mdns` | mDNS utility |
 | [somo] | `somo` | | Socket and port monitoring |
+| [killport] | `killport` | | Kill processes listening on a port |
 | [cosign] | `cosign` | | Signing and verifying packages |
 | [Numbat] | `numbat` | `num`, `calc` | Scientific calculator with physical units |
 | [systemctl-tui] | `systemctl-tui` | | systemd TUI |
@@ -157,6 +158,7 @@ common cases:
 [OpenSSH]: https://www.openssh.com/
 [mdnstool]: https://github.com/ghetzel/mdnstool
 [somo]: https://github.com/theopfr/somo/
+[killport]: https://github.com/jkfran/killport
 [cosign]: https://github.com/sigstore/cosign
 [Numbat]: https://numbat.dev
 [systemctl-tui]: https://github.com/rgwood/systemctl-tui

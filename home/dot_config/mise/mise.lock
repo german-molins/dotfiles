@@ -2771,6 +2771,29 @@ checksum_source = "mise-versions"
 url = "https://github.com/dlvhdr/gh-dash/releases/download/v4.28.0/gh-dash_v4.28.0_darwin-arm64"
 url_api = "https://api.github.com/repos/dlvhdr/gh-dash/releases/assets/905647208"
 
+[[tools."aqua:jkfran/killport"]]
+version = "2.1.0"
+backend = "aqua:jkfran/killport"
+specifiers = ["latest"]
+
+[tools."aqua:jkfran/killport"."platforms.linux-arm64"]
+checksum = "sha256:9f7cba920c50dee79863e41824264aa16e93cdaa304a71c532bfdd658de82c9a"
+checksum_source = "mise-versions"
+url = "https://github.com/jkfran/killport/releases/download/v2.1.0/killport-aarch64-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/jkfran/killport/releases/assets/948678678"
+
+[tools."aqua:jkfran/killport"."platforms.linux-x64"]
+checksum = "sha256:bf4a14b4b6c97e51a67cbc1366bafe3db7803f650383858cbbc6cda010c4d56b"
+checksum_source = "mise-versions"
+url = "https://github.com/jkfran/killport/releases/download/v2.1.0/killport-x86_64-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/jkfran/killport/releases/assets/948678805"
+
+[tools."aqua:jkfran/killport"."platforms.macos-arm64"]
+checksum = "sha256:1dc28ae9705f68101a109bc2d3cef7dc4172946df639acf227eabd09e219ce02"
+checksum_source = "mise-versions"
+url = "https://github.com/jkfran/killport/releases/download/v2.1.0/killport-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/jkfran/killport/releases/assets/948678672"
+
 [[tools."aqua:jorgerojas26/lazysql"]]
 version = "0.7.0"
 backend = "aqua:jorgerojas26/lazysql"

@@ -149,6 +149,9 @@ miniserve = { version = "latest", lazy = true }
 mpv = { version = "latest", lazy = true }
 "github:gastownhall/beads" = "latest"
 zstd = "latest"
+"aqua:jkfran/killport" = { version = "latest", lazy = true, lazy_bins = [
+  "killport",
+] }
 
 [skills.find-docs]
 source = "github:upstash/context7"
